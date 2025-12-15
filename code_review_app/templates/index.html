@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Code Review Checklist{% endblock %}
+
+{% block content %}
+<h2 style="color: #333; margin-bottom: 20px;">Welcome to Code Review Checklist</h2>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px;">
+    <div style="padding: 30px; border: 2px solid #667eea; border-radius: 10px;">
+        <h3 style="color: #667eea; margin-bottom: 15px;">For Reviewers</h3>
+        <p style="color: #666; line-height: 1.6; margin-bottom: 20px;">
+            Enter your code review feedback in natural language. Our AI will analyze your perspectives
+            and automatically generate an actionable checklist for developers.
+        </p>
+        <a href="/reviewer" class="btn btn-primary" style="display: inline-block; text-decoration: none;">
+            Start Review
+        </a>
+    </div>
+
+    <div style="padding: 30px; border: 2px solid #764ba2; border-radius: 10px;">
+        <h3 style="color: #764ba2; margin-bottom: 15px;">For Developers</h3>
+        <p style="color: #666; line-height: 1.6; margin-bottom: 20px;">
+            View and track your code review checklists. Mark items as complete as you address
+            each review point and improve your code quality.
+        </p>
+        <a href="/developer" class="btn btn-primary" style="display: inline-block; text-decoration: none;">
+            View Checklists
+        </a>
+    </div>
+</div>
+
+<div style="margin-top: 40px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+    <h3 style="color: #333; margin-bottom: 15px;">How It Works</h3>
+    <ol style="color: #666; line-height: 2; margin-left: 20px;">
+        <li><strong>Reviewer:</strong> Enter detailed code review feedback in natural text format</li>
+        <li><strong>AI Processing:</strong> Our AI analyzes the feedback and extracts key action items</li>
+        <li><strong>Checklist Generation:</strong> A structured checklist is created with priorities and categories</li>
+        <li><strong>Developer Action:</strong> Developers view and track completion of each checklist item</li>
+    </ol>
+</div>
+{% endblock %}

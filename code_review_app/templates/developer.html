@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Developer - Code Review Checklist{% endblock %}
+
+{% block content %}
+<h2 style="color: #333; margin-bottom: 20px;">Your Code Review Checklists</h2>
+
+{% if checklists %}
+    <div style="display: flex; flex-direction: column; gap: 30px;">
+    {% for checklist in checklists|reverse %}
+        <div style="border: 2px solid #ddd; border-radius: 10px; padding: 25px; background: #f8f9fa;">
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 20px;">
+                <div>
+                    <h3 style="color: #667eea; margin-bottom: 10px;">{{ checklist.project_name }}</h3>
+                    <p style="color: #666; font-size: 14px;">
+                        <strong>Reviewed by:</strong> {{ checklist.reviewer_name }}<br>
+                        <strong>Created:</strong> {{ checklist.created_at[:10] }} {{ checklist.created_at[11:19] }}
+                    </p>
+                </div>
+                <button
+                    onclick="deleteChecklist('{{ checklist.id }}')"
+                    class="btn btn-danger"
+                    style="padding: 8px 16px; font-size: 14px;"
+                >
+                    Delete
+                </button>
+            </div>
+
+            <details style="margin-bottom: 20px;">
+                <summary style="cursor: pointer; color: #667eea; font-weight: 500; margin-bottom: 10px;">
+                    View Original Review
+                </summary>
+                <div style="background: white; padding: 15px; border-radius: 5px; margin-top: 10px; white-space: pre-wrap; color: #333; font-family: monospace; font-size: 14px;">{{ checklist.review_text }}</div>
+            </details>
+
+            <div style="margin-top: 20px;">
+                <h4 style="color: #333; margin-bottom: 15px;">Checklist Items:</h4>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                {% for item in checklist.items %}
+                    <label style="display: flex; align-items: start; gap: 12px; padding: 15px; background: white; border-radius: 5px; border: 2px solid #e0e0e0; cursor: pointer; transition: all 0.3s;" class="checklist-item">
+                        <input
+                            type="checkbox"
+                            {% if loop.index0 in checklist.completed_items %}checked{% endif %}
+                            onchange="toggleItem('{{ checklist.id }}', {{ loop.index0 }})"
+                            style="width: 20px; height: 20px; cursor: pointer; margin-top: 2px;"
+                        >
+                        <div style="flex: 1;">
+                            <div style="color: #333; font-size: 16px; margin-bottom: 5px;">
+                                {{ item.item }}
+                            </div>
+                            <div style="display: flex; gap: 10px; font-size: 12px;">
+                                <span style="padding: 2px 8px; border-radius: 3px; {% if item.priority == 'high' %}background: #fee; color: #c00;{% elif item.priority == 'medium' %}background: #ffeaa7; color: #d63031;{% else %}background: #e8f5e9; color: #2e7d32;{% endif %}">
+                                    Priority: {{ item.priority|upper }}
+                                </span>
+                                <span style="padding: 2px 8px; border-radius: 3px; background: #e3f2fd; color: #1565c0;">
+                                    {{ item.category }}
+                                </span>
+                            </div>
+                        </div>
+                    </label>
+                {% endfor %}
+                </div>
+            </div>
+
+            <div style="margin-top: 20px; padding: 15px; background: white; border-radius: 5px;">
+                <strong style="color: #333;">Progress:</strong>
+                <span style="color: #667eea; font-size: 18px; font-weight: 500;">
+                    {{ checklist.completed_items|length }} / {{ checklist.items|length }}
+                </span>
+                <span style="color: #666;">items completed</span>
+            </div>
+        </div>
+    {% endfor %}
+    </div>
+{% else %}
+    <div style="text-align: center; padding: 60px 20px; background: #f8f9fa; border-radius: 10px;">
+        <p style="color: #666; font-size: 18px; margin-bottom: 20px;">
+            No checklists yet. Ask a reviewer to create one!
+        </p>
+        <a href="/reviewer" class="btn btn-primary" style="text-decoration: none; display: inline-block;">
+            Create Your First Checklist
+        </a>
+    </div>
+{% endif %}
+
+<script>
+    async function toggleItem(checklistId, itemIndex) {
+        try {
+            const response = await fetch('/api/toggle-item', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    checklist_id: checklistId,
+                    item_index: itemIndex
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to toggle item');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Failed to update checklist item');
+        }
+    }
+
+    async function deleteChecklist(checklistId) {
+        if (!confirm('Are you sure you want to delete this checklist?')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/delete-checklist/${checklistId}`, {
+                method: 'DELETE'
+            });
+
+            if (response.ok) {
+                window.location.reload();
+            } else {
+                throw new Error('Failed to delete checklist');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Failed to delete checklist');
+        }
+    }
+</script>
+{% endblock %}
