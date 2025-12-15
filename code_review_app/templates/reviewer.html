@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Reviewer - Code Review Checklist{% endblock %}
+
+{% block content %}
+<h2 style="color: #333; margin-bottom: 20px;">Create Code Review Checklist</h2>
+
+<div id="alert-container"></div>
+
+<form id="review-form">
+    <div style="margin-bottom: 20px;">
+        <label for="project_name" style="display: block; color: #333; margin-bottom: 8px; font-weight: 500;">
+            Project Name:
+        </label>
+        <input
+            type="text"
+            id="project_name"
+            name="project_name"
+            required
+            style="width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 5px; font-size: 16px;"
+            placeholder="e.g., User Authentication Module"
+        >
+    </div>
+
+    <div style="margin-bottom: 20px;">
+        <label for="reviewer_name" style="display: block; color: #333; margin-bottom: 8px; font-weight: 500;">
+            Your Name:
+        </label>
+        <input
+            type="text"
+            id="reviewer_name"
+            name="reviewer_name"
+            required
+            style="width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 5px; font-size: 16px;"
+            placeholder="e.g., John Smith"
+        >
+    </div>
+
+    <div style="margin-bottom: 20px;">
+        <label for="review_text" style="display: block; color: #333; margin-bottom: 8px; font-weight: 500;">
+            Review Perspectives:
+        </label>
+        <textarea
+            id="review_text"
+            name="review_text"
+            required
+            rows="12"
+            style="width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 5px; font-size: 16px; font-family: inherit; resize: vertical;"
+            placeholder="Enter your detailed code review feedback here. For example:
+
+The authentication implementation looks good overall, but I have some concerns:
+
+- The password validation is weak and should include checks for special characters and minimum length
+- Database queries in the login function are not optimized and could cause performance issues
+- Missing error handling for network failures during OAuth
+- Test coverage is insufficient, especially for edge cases
+- API documentation needs to be updated with the new endpoints
+- Security: tokens are stored in localStorage which is vulnerable to XSS attacks"
+        ></textarea>
+        <small style="color: #666; display: block; margin-top: 5px;">
+            Write your review in natural language. Our AI will extract and organize the key points.
+        </small>
+    </div>
+
+    <button type="submit" class="btn btn-primary" id="submit-btn">
+        Generate Checklist
+    </button>
+</form>
+
+<script>
+    document.getElementById('review-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const submitBtn = document.getElementById('submit-btn');
+        const alertContainer = document.getElementById('alert-container');
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Processing...';
+        alertContainer.innerHTML = '';
+
+        const formData = {
+            project_name: document.getElementById('project_name').value,
+            reviewer_name: document.getElementById('reviewer_name').value,
+            review_text: document.getElementById('review_text').value
+        };
+
+        try {
+            const response = await fetch('/api/create-checklist', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                alertContainer.innerHTML = `
+                    <div class="alert alert-success">
+                        Checklist created successfully! Redirecting to developer view...
+                    </div>
+                `;
+                setTimeout(() => {
+                    window.location.href = '/developer';
+                }, 2000);
+            } else {
+                throw new Error(data.error || 'Failed to create checklist');
+            }
+        } catch (error) {
+            alertContainer.innerHTML = `
+                <div class="alert alert-error">
+                    Error: ${error.message}
+                </div>
+            `;
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Generate Checklist';
+        }
+    });
+</script>
+{% endblock %}
